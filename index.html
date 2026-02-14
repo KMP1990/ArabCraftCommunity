@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArabCraft • عالم الماين كرافت الأسطوري</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            background: #0a0a0a;
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ===== خلفية نجوم متحركة ===== */
+        .stars, .twinkling, .clouds {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: -3;
+        }
+
+        .stars {
+            background: #000 url('https://i.imgur.com/YKY28eT.png') repeat top center;
+            z-index: -3;
+        }
+
+        .twinkling {
+            background: transparent url('https://i.imgur.com/XYMF4ca.png') repeat top center;
+            z-index: -2;
+            animation: move-twink-back 200s linear infinite;
+        }
+
+        .clouds {
+            background: transparent url('https://i.imgur.com/mHbScrQ.png') repeat top center;
+            z-index: -1;
+            opacity: 0.4;
+            animation: move-clouds-back 300s linear infinite;
+        }
+
+        @keyframes move-twink-back {
+            from {background-position: 0 0;}
+            to {background-position: -10000px 5000px;}
+        }
+
+        @keyframes move-clouds-back {
+            from {background-position: 0 0;}
+            to {background-position: 10000px 0;}
+        }
+
+        /* ===== نيازك متحركة ===== */
+        .meteors {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .meteor {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            box-shadow: 0 0 10px #fff, 0 0 20px #fff;
+            animation: meteor 3s linear infinite;
+            opacity: 0;
+        }
+
+        .meteor::before {
+            content: '';
+            position: absolute;
+            width: 100px;
+            height: 1px;
+            background: linear-gradient(90deg, #fff, transparent);
+            transform: translateY(-50%);
+        }
+
+        @keyframes meteor {
+            0% {
+                transform: translate(0, 0) rotate(45deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(300px, 300px) rotate(45deg);
+                opacity: 0;
+            }
+        }
+
+        /* ===== جزيئات متطايرة ===== */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #f45c00;
+            border-radius: 50%;
+            box-shadow: 0 0 15px #f45c00;
+            animation: floatParticle 15s linear infinite;
+        }
+
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(100vh) scale(1);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) scale(0.5);
+                opacity: 0;
+            }
+        }
+
+        /* ===== لافا متحركة في الأسفل ===== */
+        .lava-section {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 150px;
+            z-index: 5;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .lava {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(transparent, #f45c00);
+            opacity: 0.3;
+            animation: lavaFlow 8s ease-in-out infinite;
+        }
+
+        .lava-bubble {
+            position: absolute;
+            bottom: 20px;
+            width: 20px;
+            height: 20px;
+            background: #f45c00;
+            border-radius: 50%;
+            filter: blur(5px);
+            animation: bubble 4s ease-in-out infinite;
+        }
+
+        @keyframes lavaFlow {
+            0%, 100% {
+                transform: translateY(0) scaleY(1);
+                opacity: 0.3;
+            }
+            50% {
+                transform: translateY(-10px) scaleY(1.2);
+                opacity: 0.5;
+            }
+        }
+
+        @keyframes bubble {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 0.5;
+            }
+            50% {
+                transform: translateY(-30px) scale(1.5);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-60px) scale(2);
+                opacity: 0;
+            }
+        }
+
+        /* ===== حاوية رئيسية ===== */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* ===== شريط التنقل مع صورة التطبيق ===== */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            border: 1px solid rgba(244, 92, 0, 0.3);
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+            transition: 0.3s;
+        }
+
+        .navbar:hover {
+            border-color: #f45c00;
+            box-shadow: 0 0 30px rgba(244, 92, 0, 0.3);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* صورة التطبيق في الزاوية اليمنى */
+        .app-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #f45c00, #ff8533);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: appIconFloat 3s ease-in-out infinite, appIconGlow 2s ease-in-out infinite;
+            cursor: pointer;
+            border: 3px solid #f45c00;
+            box-shadow: 0 0 30px #f45c00;
+            overflow: hidden;
+            margin-left: 15px;
+        }
+
+        .app-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 17px;
+            transition: 0.3s;
+        }
+
+        .app-icon:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 0 50px #f45c00;
+        }
+
+        .app-icon:hover img {
+            transform: scale(1.2);
+        }
+
+        @keyframes appIconFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+
+        @keyframes appIconGlow {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.3); }
+        }
+
+        .logo-text {
+            font-size: 28px;
+            font-weight: 900;
+        }
+
+        .orange {
+            color: #f45c00;
+            text-shadow: 0 0 10px #f45c00;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #f45c00;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-links a:hover {
+            color: #f45c00;
+            text-shadow: 0 0 10px #f45c00;
+        }
+
+        /* ===== زر تغيير اللغة ===== */
+        .language-switch {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(244, 92, 0, 0.2);
+            padding: 8px 15px;
+            border-radius: 40px;
+            border: 1px solid #f45c00;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-right: 15px;
+        }
+
+        .language-switch:hover {
+            background: rgba(244, 92, 0, 0.4);
+            transform: scale(1.05);
+            box-shadow: 0 0 20px #f45c00;
+        }
+
+        .language-switch i {
+            color: #f45c00;
+            font-size: 18px;
+        }
+
+        .language-switch span {
+            font-weight: 600;
+            color: white;
+        }
+
+        /* ===== حالة السيرفر ===== */
+        .status-bar {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            padding: 10px 25px;
+            border-radius: 50px;
+            margin: 20px 0;
+            border: 1px solid #f45c00;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #00ff00;
+            box-shadow: 0 0 20px #00ff00;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        /* ===== القسم الرئيسي ===== */
+        .hero {
+            text-align: center;
+            padding: 100px 0;
+        }
+
+        .hero h1 {
+            font-size: 64px;
+            font-weight: 900;
+            margin-bottom: 20px;
+            animation: textGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes textGlow {
+            0%, 100% { text-shadow: 0 0 30px #f45c00; }
+            50% { text-shadow: 0 0 60px #f45c00; }
+        }
+
+        .hero p {
+            font-size: 24px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 40px;
+        }
+
+        /* ===== إحصائيات متحركة ===== */
+        .stats-grid {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 50px 0;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: rgba(244, 92, 0, 0.1);
+            backdrop-filter: blur(5px);
+            padding: 30px 40px;
+            border-radius: 30px;
+            border: 1px solid #f45c00;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent,
+                rgba(244, 92, 0, 0.1),
+                transparent
+            );
+            transform: rotate(45deg);
+            animation: cardShine 3s linear infinite;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 0 50px rgba(244, 92, 0, 0.3);
+        }
+
+        .stat-card i {
+            font-size: 40px;
+            color: #f45c00;
+            margin-bottom: 15px;
+        }
+
+        .stat-card .number {
+            font-size: 36px;
+            font-weight: 900;
+            display: block;
+        }
+
+        .stat-card .label {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        @keyframes cardShine {
+            0% {
+                transform: translateX(-100%) rotate(45deg);
+            }
+            100% {
+                transform: translateX(100%) rotate(45deg);
+            }
+        }
+
+        /* ===== أزرار ===== */
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 50px 0;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 18px;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #f45c00, #ff8533);
+            color: black;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 40px #f45c00;
+        }
+
+        .btn-discord {
+            background: #5865F2;
+            color: white;
+        }
+
+        .btn-discord:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 40px #5865F2;
+        }
+
+        .btn-youtube {
+            background: #FF0000;
+            color: white;
+        }
+
+        .btn-youtube:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 40px #FF0000;
+        }
+
+        /* ===== بطاقات المميزات ===== */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin: 80px 0;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 40px 20px;
+            border-radius: 30px;
+            text-align: center;
+            border: 1px solid rgba(244, 92, 0, 0.3);
+            transition: 0.5s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(244, 92, 0, 0.1), transparent);
+            transform: translateX(-100%);
+            transition: 0.5s;
+        }
+
+        .feature-card:hover::after {
+            transform: translateX(100%);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: #f45c00;
+            box-shadow: 0 0 50px rgba(244, 92, 0, 0.3);
+        }
+
+        .feature-card i {
+            font-size: 50px;
+            color: #f45c00;
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* ===== معلومات السيرفر ===== */
+        .server-info {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            padding: 50px;
+            margin: 80px 0;
+            border: 1px solid #f45c00;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .server-info::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent,
+                rgba(244, 92, 0, 0.1),
+                transparent
+            );
+            animation: rotate 10s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .info-item {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid rgba(244, 92, 0, 0.3);
+            transition: 0.3s;
+        }
+
+        .info-item:hover {
+            border-color: #f45c00;
+            transform: translateX(-5px);
+        }
+
+        .info-item i {
+            font-size: 30px;
+            color: #f45c00;
+        }
+
+        .info-item .label {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .info-item .value {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .copy-btn {
+            background: transparent;
+            border: 1px solid #f45c00;
+            color: #f45c00;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            margin-right: auto;
+            transition: 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: #f45c00;
+            color: black;
+        }
+
+        /* ===== قسم القوانين المجتمعية ===== */
+        .laws-section {
+            margin: 100px 0;
+            position: relative;
+            overflow: hidden;
+            border-radius: 70px;
+        }
+
+        .laws-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(244,92,0,0.1) 0%, transparent 70%);
+            animation: lawRotate 20s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes lawRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .laws-header {
+            text-align: center;
+            margin-bottom: 60px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .laws-header h2 {
+            font-size: 56px;
+            font-weight: 900;
+            margin-bottom: 20px;
+            text-shadow: 0 0 30px #f45c00;
+            animation: lawGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes lawGlow {
+            0%, 100% { text-shadow: 0 0 30px #f45c00, 0 0 60px #ff8533; }
+            50% { text-shadow: 0 0 50px #f45c00, 0 0 100px #ff4500; }
+        }
+
+        .laws-header p {
+            font-size: 24px;
+            color: rgba(255,255,255,0.9);
+            background: linear-gradient(90deg, transparent, #f45c00, transparent);
+            padding: 15px;
+            border-radius: 50px;
+            display: inline-block;
+            animation: headerPulse 3s infinite;
+        }
+
+        @keyframes headerPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.05); }
+        }
+
+        .floating-objects {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .floating-block {
+            position: absolute;
+            font-size: 60px;
+            color: #f45c00;
+            opacity: 0.1;
+            animation: floatBlock 15s linear infinite;
+            filter: drop-shadow(0 0 20px #f45c00);
+        }
+
+        .floating-block:nth-child(1) { top: 10%; left: 5%; animation-duration: 12s; }
+        .floating-block:nth-child(2) { top: 30%; right: 10%; animation-duration: 18s; }
+        .floating-block:nth-child(3) { bottom: 20%; left: 15%; animation-duration: 20s; }
+        .floating-block:nth-child(4) { bottom: 40%; right: 20%; animation-duration: 14s; }
+        .floating-block:nth-child(5) { top: 50%; left: 50%; animation-duration: 22s; }
+
+        @keyframes floatBlock {
+            0% { transform: translateY(0) rotate(0deg) scale(1); }
+            50% { transform: translateY(-30px) rotate(180deg) scale(1.2); }
+            100% { transform: translateY(0) rotate(360deg) scale(1); }
+        }
+
+        .laws-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            position: relative;
+            z-index: 20;
+        }
+
+        .law-card {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(244, 92, 0, 0.3);
+            border-radius: 40px;
+            padding: 30px;
+            transition: 0.5s;
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            animation: cardAppear 1s ease-out;
+        }
+
+        @keyframes cardAppear {
+            from {
+                opacity: 0;
+                transform: translateY(50px) rotateX(-10deg);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) rotateX(0);
+            }
+        }
+
+        .law-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #f45c00, #ff8533, #f45c00);
+            border-radius: 40px;
+            opacity: 0;
+            transition: 0.5s;
+            z-index: -1;
+        }
+
+        .law-card:hover::before {
+            opacity: 1;
+            filter: blur(10px);
+        }
+
+        .law-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: transparent;
+            box-shadow: 0 20px 40px rgba(244, 92, 0, 0.4);
+        }
+
+        .law-card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f45c00;
+            padding-bottom: 15px;
+        }
+
+        .law-card-header i {
+            font-size: 40px;
+            color: #f45c00;
+            animation: headerIcon 2s ease-in-out infinite;
+        }
+
+        @keyframes headerIcon {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(10deg) scale(1.1); }
+        }
+
+        .law-card-header h3 {
+            font-size: 26px;
+            font-weight: 900;
+            background: linear-gradient(45deg, #f45c00, #ff8533);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .law-list {
+            list-style: none;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .law-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .law-list::-webkit-scrollbar-track {
+            background: rgba(244, 92, 0, 0.1);
+            border-radius: 10px;
+        }
+
+        .law-list::-webkit-scrollbar-thumb {
+            background: #f45c00;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #f45c00;
+        }
+
+        .law-list li {
+            margin: 15px 0;
+            padding: 10px 15px;
+            background: rgba(244, 92, 0, 0.05);
+            border-radius: 20px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.3s;
+            border-left: 3px solid transparent;
+            cursor: pointer;
+        }
+
+        .law-list li:hover {
+            background: rgba(244, 92, 0, 0.15);
+            transform: translateX(-5px);
+            border-left-color: #f45c00;
+            box-shadow: 0 5px 15px rgba(244, 92, 0, 0.2);
+        }
+
+        .law-list li i {
+            color: #f45c00;
+            font-size: 18px;
+            animation: lawIcon 2s ease-in-out infinite;
+        }
+
+        @keyframes lawIcon {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .law-number {
+            background: #f45c00;
+            color: black;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            margin-left: 10px;
+            box-shadow: 0 0 15px #f45c00;
+        }
+
+        .law-text {
+            flex: 1;
+        }
+
+        .law-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(244, 92, 0, 0.3);
+            color: rgba(255,255,255,0.7);
+        }
+
+        .law-stats span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .law-stats i {
+            color: #f45c00;
+        }
+
+        .expand-btn {
+            background: transparent;
+            border: 2px solid #f45c00;
+            color: #f45c00;
+            padding: 10px 20px;
+            border-radius: 30px;
+            margin-top: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+            font-weight: 600;
+        }
+
+        .expand-btn:hover {
+            background: #f45c00;
+            color: black;
+            transform: scale(1.05);
+            box-shadow: 0 0 30px #f45c00;
+        }
+
+        .law-card-footer {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        /* ===== الفوتر ===== */
+        footer {
+            text-align: center;
+            padding: 50px 0 150px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .footer-content {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 50px;
+            border: 1px solid #f45c00;
+        }
+
+        .footer-content p {
+            margin: 10px 0;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .footer-content .orange {
+            font-weight: 700;
+        }
+
+        /* ===== تجاوب مع الجوال ===== */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 15px;
+            }
+
+            .hero h1 {
+                font-size: 36px;
+            }
+
+            .hero p {
+                font-size: 18px;
+            }
+
+            .stat-card {
+                padding: 20px 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- خلفية نجوم متحركة -->
+    <div class="stars"></div>
+    <div class="twinkling"></div>
+    <div class="clouds"></div>
+
+    <!-- نيازك متحركة -->
+    <div class="meteors">
+        <div class="meteor" style="top: 10%; left: 10%; animation-delay: 0s;"></div>
+        <div class="meteor" style="top: 20%; left: 30%; animation-delay: 2s;"></div>
+        <div class="meteor" style="top: 30%; left: 50%; animation-delay: 4s;"></div>
+        <div class="meteor" style="top: 40%; left: 70%; animation-delay: 6s;"></div>
+        <div class="meteor" style="top: 50%; left: 90%; animation-delay: 8s;"></div>
+    </div>
+
+    <!-- جزيئات متطايرة -->
+    <div class="particles" id="particles"></div>
+
+    <!-- لافا متحركة في الأسفل -->
+    <div class="lava-section">
+        <div class="lava"></div>
+        <div class="lava-bubble" style="left: 10%; animation-delay: 0s;"></div>
+        <div class="lava-bubble" style="left: 30%; animation-delay: 1s;"></div>
+        <div class="lava-bubble" style="left: 50%; animation-delay: 2s;"></div>
+        <div class="lava-bubble" style="left: 70%; animation-delay: 3s;"></div>
+        <div class="lava-bubble" style="left: 90%; animation-delay: 4s;"></div>
+    </div>
+
+    <div class="container">
+        <!-- شريط التنقل -->
+        <nav class="navbar">
+            <div class="logo">
+                <div class="app-icon">
+                    <img src="https://i.top4top.io/p_3697j09t71.jpg" alt="ArabCraft" onerror="this.src='https://via.placeholder.com/60x60/f45c00/ffffff?text=AC'">
+                </div>
+                <span class="logo-text">Arab<span class="orange">Craft</span></span>
+            </div>
+            <div class="nav-links">
+                <a href="#home" data-key="nav_home">الرئيسية</a>
+                <a href="#features" data-key="nav_features">المميزات</a>
+                <a href="#server" data-key="nav_server">السيرفر</a>
+                <a href="#laws" data-key="nav_laws">القوانين</a>
+            </div>
+            <div class="language-switch" onclick="toggleLanguage()">
+                <i class="fas fa-globe"></i>
+                <span id="langBtnText">English</span>
+            </div>
+        </nav>
+
+        <!-- حالة السيرفر -->
+        <div class="status-bar">
+            <div class="status-dot"></div>
+            <span data-key="status_text">السيرفر مفتوح • 250+ لاعب متصل</span>
+        </div>
+
+        <!-- القسم الرئيسي -->
+        <section class="hero" id="home">
+            <h1><span data-key="welcome_to">مرحباً بك في</span> <span class="orange">ArabCraft</span></h1>
+            <p data-key="hero_desc">أفضل سيرفر ماين كرافت عربي • حماية • سلاسة • متعة</p>
+
+            <!-- إحصائيات -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="fas fa-users"></i>
+                    <span class="number" id="playersCount">+250</span>
+                    <span class="label" data-key="stat_players">لاعب نشط</span>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-shield-alt"></i>
+                    <span class="number">24/7</span>
+                    <span class="label" data-key="stat_protection">حماية</span>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-crown"></i>
+                    <span class="number">#1</span>
+                    <span class="label" data-key="stat_rank">عربياً</span>
+                </div>
+            </div>
+
+            <!-- أزرار -->
+            <div class="buttons">
+                <a href="https://discord.gg/Q6xySAXV" target="_blank" class="btn btn-discord">
+                    <i class="fab fa-discord"></i> <span data-key="btn_discord">ديسكورد</span>
+                </a>
+                <a href="https://www.youtube.com/@arabcrafttlancher" target="_blank" class="btn btn-youtube">
+                    <i class="fab fa-youtube"></i> <span data-key="btn_youtube">يوتيوب</span>
+                </a>
+                <a href="https://tlauncher.org/" target="_blank" class="btn btn-primary">
+                    <i class="fas fa-download"></i> <span data-key="btn_tlauncher">TLauncher</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- قسم المميزات -->
+        <section id="features">
+            <h2 style="font-size: 48px; text-align: center; margin: 80px 0 40px;">
+                <span class="orange">✦</span> <span data-key="features_title">مميزاتنا</span> <span class="orange">✦</span>
+            </h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <i class="fas fa-bolt"></i>
+                    <h3 data-key="feature_speed">سرعة خيالية</h3>
+                    <p data-key="feature_speed_desc">أفضل بنق في المنطقة العربية</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-shield-halved"></i>
+                    <h3 data-key="feature_protection">حماية أسطورية</h3>
+                    <p data-key="feature_protection_desc">Anti-Cheat • Anti-Lag • Anti-Xray</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-cubes"></i>
+                    <h3 data-key="feature_mods">مودات حصرية</h3>
+                    <p data-key="feature_mods_desc">أكثر من 50 مود حصري</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-store"></i>
+                    <h3 data-key="feature_economy">نظام اقتصادي</h3>
+                    <p data-key="feature_economy_desc">شوب • بنك • وظائف • تداول</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-globe"></i>
+                    <h3 data-key="feature_worlds">عوالم متعددة</h3>
+                    <p data-key="feature_worlds_desc">سيرفرايزل • سكاي بلوك • ميني جيمز</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-calendar-alt"></i>
+                    <h3 data-key="feature_events">فعاليات يومية</h3>
+                    <p data-key="feature_events_desc">مسابقات • تحديات • جوائز</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- معلومات السيرفر -->
+        <section id="server">
+            <div class="server-info">
+                <h2 style="font-size: 36px; text-align: center; margin-bottom: 40px;">
+                    <i class="fas fa-server orange"></i> <span data-key="server_info">معلومات الدخول</span>
+                </h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <i class="fas fa-globe"></i>
+                        <div>
+                            <div class="label" data-key="server_ip">الآي بي</div>
+                            <div class="value">arab_crafworld.aternos.me</div>
+                        </div>
+                        <button class="copy-btn" onclick="copyToClipboard('arab_crafworld.aternos.me')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-plug"></i>
+                        <div>
+                            <div class="label" data-key="server_port">البورت</div>
+                            <div class="value">60997</div>
+                        </div>
+                        <button class="copy-btn" onclick="copyToClipboard('60997')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-tag"></i>
+                        <div>
+                            <div class="label" data-key="server_version">الإصدار</div>
+                            <div class="value">1.2</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- قسم القوانين -->
+        <section id="laws" class="laws-section">
+            <div class="floating-objects">
+                <div class="floating-block"><i class="fas fa-cube"></i></div>
+                <div class="floating-block"><i class="fas fa-shield-alt"></i></div>
+                <div class="floating-block"><i class="fas fa-sword"></i></div>
+                <div class="floating-block"><i class="fas fa-pickaxe"></i></div>
+                <div class="floating-block"><i class="fas fa-dragon"></i></div>
+            </div>
+
+            <div class="laws-header">
+                <h2>⚔️ <span class="orange" data-key="laws_title">قوانين المجتمع</span> ⚔️</h2>
+                <p data-key="laws_subtitle">📜    لتجربة لعب مثالية    📜</p>
+            </div>
+
+            <div class="laws-grid" id="lawsGrid">
+                <!-- القوانين العامة -->
+                <div class="law-card">
+                    <div class="law-card-header">
+                        <i class="fas fa-globe"></i>
+                        <h3 data-key="laws_general">🌍 القوانين العامة</h3>
+                    </div>
+                    <ul class="law-list" id="generalLaws"></ul>
+                    <div class="law-card-footer">
+                        <button class="expand-btn" onclick="toggleLaws('general')">
+                            <i class="fas fa-chevron-down"></i> <span data-key="laws_show_all">عرض الكل</span>
+                        </button>
+                    </div>
+                    <div class="law-stats">
+                        <span><i class="fas fa-list"></i> <span id="generalCount">0</span> <span data-key="laws_law">قانون</span></span>
+                        <span><i class="fas fa-check-circle" style="color: #00ff00;"></i> <span data-key="laws_updated">محدث</span></span>
+                    </div>
+                </div>
+
+                <!-- قوانين اللعب -->
+                <div class="law-card">
+                    <div class="law-card-header">
+                        <i class="fas fa-gamepad"></i>
+                        <h3 data-key="laws_game">🎮 قوانين اللعب</h3>
+                    </div>
+                    <ul class="law-list" id="gameLaws"></ul>
+                    <div class="law-card-footer">
+                        <button class="expand-btn" onclick="toggleLaws('game')">
+                            <i class="fas fa-chevron-down"></i> <span data-key="laws_show_all">عرض الكل</span>
+                        </button>
+                    </div>
+                    <div class="law-stats">
+                        <span><i class="fas fa-list"></i> <span id="gameCount">0</span> <span data-key="laws_law">قانون</span></span>
+                        <span><i class="fas fa-trophy" style="color: #ffd700;"></i> <span data-key="laws_basic">أساسية</span></span>
+                    </div>
+                </div>
+
+                <!-- قوانين الصوت -->
+                <div class="law-card">
+                    <div class="law-card-header">
+                        <i class="fas fa-microphone-alt"></i>
+                        <h3 data-key="laws_voice">🔊 قوانين الصوت</h3>
+                    </div>
+                    <ul class="law-list" id="voiceLaws"></ul>
+                    <div class="law-card-footer">
+                        <button class="expand-btn" onclick="toggleLaws('voice')">
+                            <i class="fas fa-chevron-down"></i> <span data-key="laws_show_all">عرض الكل</span>
+                        </button>
+                    </div>
+                    <div class="law-stats">
+                        <span><i class="fas fa-list"></i> <span id="voiceCount">0</span> <span data-key="laws_law">قانون</span></span>
+                        <span><i class="fas fa-headphones" style="color: #00ffff;"></i> <span data-key="laws_voice_tag">صوتي</span></span>
+                    </div>
+                </div>
+
+                <!-- قوانين العقوبات -->
+                <div class="law-card">
+                    <div class="law-card-header">
+                        <i class="fas fa-gavel"></i>
+                        <h3 data-key="laws_penalty">⚖️ نظام العقوبات</h3>
+                    </div>
+                    <ul class="law-list" id="penaltyLaws"></ul>
+                    <div class="law-card-footer">
+                        <button class="expand-btn" onclick="toggleLaws('penalty')">
+                            <i class="fas fa-chevron-down"></i> <span data-key="laws_show_all">عرض الكل</span>
+                        </button>
+                    </div>
+                    <div class="law-stats">
+                        <span><i class="fas fa-list"></i> <span id="penaltyCount">0</span> <span data-key="laws_law">قانون</span></span>
+                        <span><i class="fas fa-balance-scale" style="color: #ffaa00;"></i> <span data-key="laws_strict">صارم</span></span>
+                    </div>
+                </div>
+
+                <!-- قوانين الاقتصاد -->
+                <div class="law-card">
+                    <div class="law-card-header">
+                        <i class="fas fa-store"></i>
+                        <h3 data-key="laws_economy">💰 القوانين الاقتصادية</h3>
+                    </div>
+                    <ul class="law-list" id="economyLaws"></ul>
+                    <div class="law-card-footer">
+                        <button class="expand-btn" onclick="toggleLaws('economy')">
+                            <i class="fas fa-chevron-down"></i> <span data-key="laws_show_all">عرض الكل</span>
+                        </button>
+                    </div>
+                    <div class="law-stats">
+                        <span><i class="fas fa-list"></i> <span id="economyCount">0</span> <span data-key="laws_law">قانون</span></span>
+                        <span><i class="fas fa-coins" style="color: #ffaa00;"></i> <span data-key="laws_trade">تجاري</span></span>
+                    </div>
+                </div>
+
+                <!-- قوانين الأمان -->
+                <div class="law-card">
+                    <div class="law-card-header">
+                        <i class="fas fa-shield-halved"></i>
+                        <h3 data-key="laws_security">🛡️ قوانين الأمان</h3>
+                    </div>
+                    <ul class="law-list" id="securityLaws"></ul>
+                    <div class="law-card-footer">
+                        <button class="expand-btn" onclick="toggleLaws('security')">
+                            <i class="fas fa-chevron-down"></i> <span data-key="laws_show_all">عرض الكل</span>
+                        </button>
+                    </div>
+                    <div class="law-stats">
+                        <span><i class="fas fa-list"></i> <span id="securityCount">0</span> <span data-key="laws_law">قانون</span></span>
+                        <span><i class="fas fa-lock" style="color: #ff4444;"></i> <span data-key="laws_protected">محمي</span></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- الفوتر -->
+        <footer id="contact">
+            <div class="footer-content">
+                <p data-key="footer_rights">ArabCraft 2025 © جميع الحقوق محفوظة</p>
+                <p><span data-key="footer_founders">المؤسسين</span>: <span class="orange">Pedro</span> و <span class="orange">MHYMN</span></p>
+                <p data-key="footer_user">يوزر: <span class="orange">p5._.</span></p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // إنشاء الجزيئات المتطايرة
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // دالة نسخ النص
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('✅ تم النسخ!');
+            });
+        }
+
+        // قائمة القوانين الكاملة
+        const laws = {
+            general: [
+                "الاحترام المتبادل بين جميع الأعضاء",
+                "يمنع السبام والإزعاج في الشات",
+                "الالتزام بقوانين ديسكورد العامة",
+                "يمنع نشر روابط دعائية",
+                "استخدام الأقسام الصحيحة للمحادثات",
+                "يمنع التحرش أو التنمر بأي شكل",
+                "احترام جميع الأديان والمذاهب",
+                "يمنع استخدام ألفاظ خارجة أو بذيئة",
+                "الالتزام بتعليمات الإداريين والمشرفين",
+                "الإبلاغ عن أي مخالفة للإدارة",
+                "يمنع انتحال شخصية الإداريين",
+                "يمنع فتح مواضيع سياسية أو دينية حساسة",
+                "عدم مشاركة معلومات شخصية عن الآخرين",
+                "يمنع استخدام الاسم أو الصورة المخالفة",
+                "الالتزام باللغة العربية الفصحى في الشات الرئيسي",
+                "يمنع التحدث بلغة غير مفهومة للجميع",
+                "احترام وقت الآخرين وعدم إزعاجهم",
+                "يمنع طلب الرتب أو الصلاحيات",
+                "عدم التدخل في شؤون الإدارة",
+                "الالتزام بالقوانين المحلية والدولية"
+            ],
+            game: [
+                "يمنع استخدام برامج الغش أو التعديلات غير المسموحة",
+                "يمنع التخريب العمدي لممتلكات الآخرين",
+                "الالتزام بقوانين كل عالم داخل السيرفر",
+                "يمنع استغلال الأخطاء البرمجية (Exploits)",
+                "الإبلاغ عن أي خلل فني فور اكتشافه",
+                "يمنع التكرار المتعمد للأفعال المزعجة",
+                "احترام مناطق اللاعبين الآخرين",
+                "يمنع سرقة المحتويات من الصناديق الخاصة",
+                "الالتزام بنظام البيع والشراء في السيرفر",
+                "يمنع الترويج لسيرفرات أخرى",
+                "يمنع قتل اللاعبين الجدد بدون سبب",
+                "احترام قواعد كل ميني جيم",
+                "يمنع استخدام طائرات بدون طيار في المناطق المحمية",
+                "الالتزام بنظام الحماية (Claims)",
+                "يمنع بناء آليات ضخمة تسبب لاغ",
+                "احترام مساحات البناء المخصصة",
+                "يمنع سرقة الأفكار والتصاميم",
+                "الالتزام بنظام التصويت",
+                "يمنع التلاعب بنتائج الفعاليات",
+                "احترام قرارات الحكام في المسابقات"
+            ],
+            voice: [
+                "يمنع استخدام مؤثرات صوتية مزعجة",
+                "احترام الروم الصوتي المخصص",
+                "يمنع تشغيل موسيقى بصوت عالي",
+                "عدم مقاطعة المتحدثين",
+                "استخدام بوش تو توك عند التحدث",
+                "يمنع الصراخ في المايك",
+                "عدم مشاركة معلومات شخصية في الصوت",
+                "احترام خصوصية الآخرين",
+                "يمنع تسجيل المحادثات بدون إذن",
+                "الالتزام بقوانين الروم الصوتي",
+                "يمنع استخدام برامج تغيير الصوت بشكل مزعج",
+                "احترام وقت النوم وعدم التحدث بصوت عالي ليلاً",
+                "يمنع البث المباشر بدون إذن",
+                "الالتزام بعدد المستمعين المسموح",
+                "يمنع فتح أكثر من روم صوتي لنفس النشاط",
+                "احترام تخصص كل روم صوتي",
+                "يمنع استخدام خاصية الصوت في الأماكن العامة",
+                "الالتزام بجودة الصوت المناسبة",
+                "يمنع تشغيل أصاخب خارجة عن الأدب",
+                "احترام قرارات المشرفين الصوتيين"
+            ],
+            penalty: [
+                "المخالفة الأولى: إنذار",
+                "المخالفة الثانية: كتم 6 ساعات",
+                "المخالفة الثالثة: كتم 24 ساعة",
+                "المخالفة الرابعة: حظر مؤقت 3 أيام",
+                "المخالفة الخامسة: حظر أسبوع",
+                "المخالفة السادسة: حظر شهر",
+                "المخالفة السابعة: حظر دائم",
+                "الغش: حظر فوري دائم",
+                "التحرش: حظر فوري دائم",
+                "التهكير: حظر فوري + إبلاغ ديسكورد",
+                "الإدارة تملك الحق في التصرف حسب الموقف",
+                "الاستئناف على الحظر بعد 30 يوم",
+                "تكرار المخالفة الجسيمة: حظر دائم",
+                "الطعن في قرارات الإدارة: إنذار",
+                "الاعتداء على الإداريين: حظر فوري",
+                "انتحال الشخصية: حظر دائم",
+                "الابتزاز: حظر فوري + إبلاغ",
+                "نشر مواد إباحية: حظر فوري + إبلاغ",
+                "التهديد: حظر فوري",
+                "الاحتيال المالي: حظر دائم"
+            ],
+            economy: [
+                "الالتزام بنظام الأسعار المحدد",
+                "يمنع الاحتيال في البيع والشراء",
+                "الإبلاغ عن أي عملية مشبوهة",
+                "الالتزام بسياسة الاسترجاع",
+                "عدم استغلال العروض بشكل غير عادل",
+                "احترام حقوق الملكية الفكرية",
+                "يمنع بيع الحسابات أو النقاط",
+                "الالتزام بقوانين الدفع",
+                "التأكد من صحة المعلومات قبل الشراء",
+                "التواصل مع الدعم في حال وجود مشكلة",
+                "يمنع التلاعب بالأسعار",
+                "الالتزام بنظام الضرائب",
+                "يمنع غسيل الأموال الافتراضية",
+                "احترام حقوق العمال في الوظائف",
+                "يمنع استغلال العروض الترويجية",
+                "الالتزام بنظام التبرعات",
+                "يمنع بيع الأغراض المسروقة",
+                "احترام نظام المزادات",
+                "يمنع التلاعب بنظام الصفقات",
+                "الالتزام بشروط التجارة الدولية"
+            ],
+            security: [
+                "يمنع مشاركة كلمة المرور مع أي شخص",
+                "تفعيل المصادقة الثنائية لحماية الحساب",
+                "الإبلاغ عن أي اختراق فوراً",
+                "عدم النقر على روابط مشبوهة",
+                "تغيير كلمة المرور بشكل دوري",
+                "عدم استخدام نفس كلمة المرور لمواقع متعددة",
+                "الحذر من رسائل التصيد",
+                "عدم تحميل ملفات من مصادر غير موثوقة",
+                "تحديث البرامج بشكل مستمر",
+                "استخدام برامج الحماية",
+                "عدم مشاركة رمز التحقق مع أحد",
+                "تأمين البريد الإلكتروني",
+                "الحذر من طلبات الصداقة الوهمية",
+                "عدم الدخول لحسابك من أجهزة عامة",
+                "تسجيل الخروج بعد الانتهاء",
+                "مراجعة الأجهزة المتصلة بحسابك",
+                "الإبلاغ عن أي نشاط مشبوه",
+                "حماية معلوماتك الشخصية",
+                "عدم الرد على الرسائل المريبة",
+                "الالتزام بتعليمات الأمان"
+            ]
+        };
+
+        // عرض القوانين في الصفحة
+        function displayLaws() {
+            for (let category in laws) {
+                const list = document.getElementById(category + 'Laws');
+                const countSpan = document.getElementById(category + 'Count');
+                
+                if (list) {
+                    const displayLaws = laws[category].slice(0, 10);
+                    list.innerHTML = displayLaws.map((law, index) => `
+                        <li>
+                            <span class="law-number">${index + 1}</span>
+                            <span class="law-text">${law}</span>
+                            <i class="fas fa-gavel" style="color: #f45c00;"></i>
+                        </li>
+                    `).join('');
+                    
+                    countSpan.textContent = laws[category].length;
+                }
+            }
+        }
+
+        // إظهار/إخفاء القوانين
+        window.toggleLaws = function(category) {
+            const list = document.getElementById(category + 'Laws');
+            const btn = event.target.closest('button');
+            const isExpanded = btn.innerHTML.includes('عرض الكل') || btn.innerHTML.includes('Show all');
+            
+            if (isExpanded) {
+                list.innerHTML = laws[category].map((law, index) => `
+                    <li>
+                        <span class="law-number">${index + 1}</span>
+                        <span class="law-text">${law}</span>
+                        <i class="fas fa-gavel" style="color: #f45c00;"></i>
+                    </li>
+                `).join('');
+                btn.innerHTML = '<i class="fas fa-chevron-up"></i> ' + (currentLang === 'ar' ? 'إخفاء' : 'Hide');
+            } else {
+                const displayLaws = laws[category].slice(0, 10);
+                list.innerHTML = displayLaws.map((law, index) => `
+                    <li>
+                        <span class="law-number">${index + 1}</span>
+                        <span class="law-text">${law}</span>
+                        <i class="fas fa-gavel" style="color: #f45c00;"></i>
+                    </li>
+                `).join('');
+                btn.innerHTML = '<i class="fas fa-chevron-down"></i> ' + (currentLang === 'ar' ? 'عرض الكل' : 'Show all');
+            }
+        };
+
+        // ===== نظام تغيير اللغة =====
+        let currentLang = 'ar';
+
+        const translations = {
+            ar: {
+                nav_home: 'الرئيسية',
+                nav_features: 'المميزات',
+                nav_server: 'السيرفر',
+                nav_laws: 'القوانين',
+                status_text: 'السيرفر مفتوح • 250+ لاعب متصل',
+                welcome_to: 'مرحباً بك في',
+                hero_desc: 'أفضل سيرفر ماين كرافت عربي • حماية • سلاسة • متعة',
+                stat_players: 'لاعب نشط',
+                stat_protection: 'حماية',
+                stat_rank: 'عربياً',
+                btn_discord: 'ديسكورد',
+                btn_youtube: 'يوتيوب',
+                btn_tlauncher: 'TLauncher',
+                features_title: 'مميزاتنا',
+                feature_speed: 'سرعة خيالية',
+                feature_speed_desc: 'أفضل بنق في المنطقة العربية',
+                feature_protection: 'حماية أسطورية',
+                feature_protection_desc: 'Anti-Cheat • Anti-Lag • Anti-Xray',
+                feature_mods: 'مودات حصرية',
+                feature_mods_desc: 'أكثر من 50 مود حصري',
+                feature_economy: 'نظام اقتصادي',
+                feature_economy_desc: 'شوب • بنك • وظائف • تداول',
+                feature_worlds: 'عوالم متعددة',
+                feature_worlds_desc: 'سيرفرايزل • سكاي بلوك • ميني جيمز',
+                feature_events: 'فعاليات يومية',
+                feature_events_desc: 'مسابقات • تحديات • جوائز',
+                server_info: 'معلومات الدخول',
+                server_ip: 'الآي بي',
+                server_port: 'البورت',
+                server_version: 'الإصدار',
+                laws_title: 'قوانين المجتمع',
+                laws_subtitle: '📜 أكثر من 100 قانون لبيئة لعب مثالية 📜',
+                laws_general: '🌍 القوانين العامة',
+                laws_game: '🎮 قوانين اللعب',
+                laws_voice: '🔊 قوانين الصوت',
+                laws_penalty: '⚖️ نظام العقوبات',
+                laws_economy: '💰 القوانين الاقتصادية',
+                laws_security: '🛡️ قوانين الأمان',
+                laws_show_all: 'عرض الكل',
+                laws_law: 'قانون',
+                laws_updated: 'محدث',
+                laws_basic: 'أساسية',
+                laws_voice_tag: 'صوتي',
+                laws_strict: 'صارم',
+                laws_trade: 'تجاري',
+                laws_protected: 'محمي',
+                footer_rights: 'ArabCraft 2025 © جميع الحقوق محفوظة',
+                footer_founders: 'المؤسسين',
+                footer_user: 'يوزر'
+            },
+            en: {
+                nav_home: 'Home',
+                nav_features: 'Features',
+                nav_server: 'Server',
+                nav_laws: 'Rules',
+                status_text: 'Server Online • 250+ Players',
+                welcome_to: 'Welcome to',
+                hero_desc: 'Best Arabic Minecraft Server • Protection • Smooth • Fun',
+                stat_players: 'Active Players',
+                stat_protection: 'Protection',
+                stat_rank: '#1 Arabic',
+                btn_discord: 'Discord',
+                btn_youtube: 'YouTube',
+                btn_tlauncher: 'TLauncher',
+                features_title: 'Our Features',
+                feature_speed: 'Lightning Speed',
+                feature_speed_desc: 'Best ping in the Arab region',
+                feature_protection: 'Legendary Protection',
+                feature_protection_desc: 'Anti-Cheat • Anti-Lag • Anti-Xray',
+                feature_mods: 'Exclusive Mods',
+                feature_mods_desc: 'Over 50 exclusive mods',
+                feature_economy: 'Economy System',
+                feature_economy_desc: 'Shop • Bank • Jobs • Trading',
+                feature_worlds: 'Multiple Worlds',
+                feature_worlds_desc: 'Skyblock • Minigames • Survival',
+                feature_events: 'Daily Events',
+                feature_events_desc: 'Competitions • Challenges • Prizes',
+                server_info: 'Server Info',
+                server_ip: 'IP Address',
+                server_port: 'Port',
+                server_version: 'Version',
+                laws_title: 'Community Rules',
+                laws_subtitle: '📜 Over 100 rules for a perfect gaming environment 📜',
+                laws_general: '🌍 General Rules',
+                laws_game: '🎮 Game Rules',
+                laws_voice: '🔊 Voice Rules',
+                laws_penalty: '⚖️ Penalty System',
+                laws_economy: '💰 Economy Rules',
+                laws_security: '🛡️ Security Rules',
+                laws_show_all: 'Show all',
+                laws_law: 'Rules',
+                laws_updated: 'Updated',
+                laws_basic: 'Basic',
+                laws_voice_tag: 'Voice',
+                laws_strict: 'Strict',
+                laws_trade: 'Trade',
+                laws_protected: 'Protected',
+                footer_rights: 'ArabCraft 2025 © All Rights Reserved',
+                footer_founders: 'Founders',
+                footer_user: 'User'
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            
+            // تحديث نص الزر
+            document.getElementById('langBtnText').textContent = currentLang === 'ar' ? 'English' : 'العربية';
+            
+            // تحديث جميع النصوص
+            document.querySelectorAll('[data-key]').forEach(element => {
+                const key = element.getAttribute('data-key');
+                if (translations[currentLang][key]) {
+                    element.textContent = translations[currentLang][key];
+                }
+            });
+
+            // تحديث أزرار القوانين
+            document.querySelectorAll('.expand-btn').forEach(btn => {
+                const isExpanded = btn.innerHTML.includes('إخفاء') || btn.innerHTML.includes('Hide');
+                if (isExpanded) {
+                    btn.innerHTML = '<i class="fas fa-chevron-up"></i> ' + (currentLang === 'ar' ? 'إخفاء' : 'Hide');
+                } else {
+                    btn.innerHTML = '<i class="fas fa-chevron-down"></i> ' + (currentLang === 'ar' ? 'عرض الكل' : 'Show all');
+                }
+            });
+
+            // تحديث إحصائيات القوانين
+            document.querySelectorAll('.law-stats span:last-child span:not(.orange)').forEach((span, index) => {
+                if (index % 2 === 0) return; // نتخطى أرقام القوانين
+                const parent = span.parentElement;
+                if (parent) {
+                    const text = parent.textContent.trim();
+                    if (text.includes('محدث') || text.includes('Updated')) {
+                        span.textContent = translations[currentLang].laws_updated;
+                    } else if (text.includes('أساسية') || text.includes('Basic')) {
+                        span.textContent = translations[currentLang].laws_basic;
+                    } else if (text.includes('صوتي') || text.includes('Voice')) {
+                        span.textContent = translations[currentLang].laws_voice_tag;
+                    } else if (text.includes('صارم') || text.includes('Strict')) {
+                        span.textContent = translations[currentLang].laws_strict;
+                    } else if (text.includes('تجاري') || text.includes('Trade')) {
+                        span.textContent = translations[currentLang].laws_trade;
+                    } else if (text.includes('محمي') || text.includes('Protected')) {
+                        span.textContent = translations[currentLang].laws_protected;
+                    }
+                }
+            });
+        }
+
+        // تأثيرات التمرير
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 100) {
+                navbar.style.background = 'rgba(0, 0, 0, 0.8)';
+                navbar.style.backdropFilter = 'blur(15px)';
+            } else {
+                navbar.style.background = 'rgba(0, 0, 0, 0.5)';
+                navbar.style.backdropFilter = 'blur(10px)';
+            }
+        });
+
+        // إنشاء الجزيئات عند تحميل الصفحة
+        createParticles();
+        displayLaws();
+    </script>
+</body>
+</html>

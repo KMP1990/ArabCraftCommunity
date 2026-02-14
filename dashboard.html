@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="stars"></div>
+    <div class="twinkling"></div>
+    <div class="clouds"></div>
+
+    <div class="container">
+        <nav class="navbar">
+            <div class="logo">
+                <i class="fab fa-discord"></i>
+                <span>Bot Dashboard</span>
+            </div>
+            <div class="nav-links">
+                <a href="/">الرئيسية</a>
+                <a href="/dashboard" class="active">لوحة التحكم</a>
+            </div>
+            <div class="nav-buttons">
+                <a href="/auth/logout" class="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i> تسجيل خروج
+                </a>
+            </div>
+        </nav>
+
+        <div class="dashboard">
+            <h1 class="dashboard-title">مرحباً بك في لوحة التحكم</h1>
+            
+            <div class="user-info" id="userInfo">
+                <!-- هني يتحم بالمستخدم -->
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="fas fa-server"></i>
+                    <h3>السيرفرات</h3>
+                    <p id="guildCount">0</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-users"></i>
+                    <h3>الأعضاء</h3>
+                    <p>1,234</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-commands"></i>
+                    <h3>الأوامر</h3>
+                    <p>15</p>
+                </div>
+            </div>
+
+            <div class="servers-list" id="serversList">
+                <h2>السيرفرات المتاحة</h2>
+                <div class="servers-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // جلب معلومات المستخدم
+        fetch('/api/user')
+            .then(res => res.json())
+            .then(user => {
+                document.getElementById('userInfo').innerHTML = `
+                    <img src="https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png" class="user-avatar">
+                    <h2>${user.username}#${user.discriminator}</h2>
+                    <p>${user.email || 'بريد غير متاح'}</p>
+                `;
+            });
+
+        // جلب السيرفرات
+        fetch('/api/guilds')
+            .then(res => res.json())
+            .then(guilds => {
+                document.getElementById('guildCount').textContent = guilds.length;
+                
+                const serversGrid = document.querySelector('.servers-grid');
+                guilds.slice(0, 6).forEach(guild => {
+                    serversGrid.innerHTML += `
+                        <div class="server-card">
+                            <img src="https://cdn.discordapp.com/icons/${guild.id}/${guild.icon}.png" 
+                                 onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
+                            <h4>${guild.name}</h4>
+                            <p>${guild.approximate_member_count || '?'} عضو</p>
+                        </div>
+                    `;
+                });
+            });
+    </script>
+</body>
+</html>
